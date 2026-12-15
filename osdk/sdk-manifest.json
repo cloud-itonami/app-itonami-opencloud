@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-opencloud-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiOpencloud",
+  "ontologySha256": "8475b84cadbdd4d6679af2c11947c0c0800845c05e02c1c2ab8ee7a233e8107e",
+  "ontologyMetadataSha256": "cf9b6ac87b4883dd753e251fa86b1ab7aac8a8ea659f7d71fdfd42aceff3017f",
+  "sdkTreeSha256": "6522761367ee831be4747f7f7b36fcc979e815b880beaddde2890195b54527d6",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "4a3ea8eb2f3a14f88951c74e1b6a2c8b2f2431259d346469b89dbcd36ed309de"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "fa2b92d8a31fc33c835144c8034ed39d740be06cc663f8c9da5a5efc23bcb312"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "3b9cd153a4fbca35f0227f997d91926bec8969c085ad181492a0f11508bdf0eb"
+    },
+    {
+      "path": "sdk/ontology/actions/activateSignatureVerifier.ts",
+      "sha256": "28d324b61af1538dcac7f6956747b25652b5537ce06a5e1a45e91655d868663b"
+    },
+    {
+      "path": "sdk/ontology/actions/deprecateApiEndpoint.ts",
+      "sha256": "f388d95f35ce240c6d00bff7167be8ae984a79add54e576a96a9bb2dc547bcea"
+    },
+    {
+      "path": "sdk/ontology/actions/loadSeedDataset.ts",
+      "sha256": "348aa3bf3b8d680078f1a1d744ce5007a85f1a0a74f26982d6aa55b767b5904a"
+    },
+    {
+      "path": "sdk/ontology/actions/registerCloudProvider.ts",
+      "sha256": "92d889eb2961ab58caf0f924310612adec2307c44565db5560146e3d6ab2a2d0"
+    },
+    {
+      "path": "sdk/ontology/actions/runPortabilityCheck.ts",
+      "sha256": "58d19cc26505ad815f8dd26789309c3198de8698c75af01329d9801ce9d0a96c"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "39e7f4294ccff4e3beafbe4eca4fb91e9cfaa8c28aae3b2a2e77a84cdeb082a5"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "a18c4a1bd21feee5f2566b4efac865437f4c90e504a1aff3cdbcc2b8d2537c33"
+    },
+    {
+      "path": "sdk/ontology/objects/ApiEndpoint.ts",
+      "sha256": "bc6cf94e3bb2c76d6c99e75b4975c38ed42710239ae11d5898ecadd941d5c383"
+    },
+    {
+      "path": "sdk/ontology/objects/CloudProvider.ts",
+      "sha256": "b34c48ce17794483b2f80377c05599f338913e7cbf23e23a8a386dedefefd512"
+    },
+    {
+      "path": "sdk/ontology/objects/PortabilityCheck.ts",
+      "sha256": "b5bba304802a901169f2b77c20ab4e0fc9aab85f87bf2981d34af4cc67d3e449"
+    },
+    {
+      "path": "sdk/ontology/objects/SeedDataset.ts",
+      "sha256": "916ef63eff97f1aa80e3792d89ccc445a4b0524ac74bf34ae8c4e84e6d3389f2"
+    },
+    {
+      "path": "sdk/ontology/objects/SignatureVerifier.ts",
+      "sha256": "fd37cd0f051fb1e9ac9da2e41040934ae32851e76793fafc625f604afb506b12"
+    },
+    {
+      "path": "sdk/ontology/objects/WireFormatSpec.ts",
+      "sha256": "6d124802cd0f0b5136ff0186a91bfc7f5b7436533edb8f00fcecec7223f7d7cc"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
