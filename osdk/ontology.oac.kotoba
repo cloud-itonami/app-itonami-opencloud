@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.opencloudcontrolplane.ontology
+(ontology cloud.itonami.opencloudwireverification.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-opencloud")
-  (:iri-base "https://itonami.cloud/ns/opencloud-control-plane#")
+  (:iri-base "https://itonami.cloud/ns/opencloud-wire-verification#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :opencloud-control-plane/CloudProvider
+  (class :opencloud-wire-verification/ApiEndpoint
     (:extends [:kotoba/Resource])
-    (:implements [:opencloud-control-plane/DomainGovernedArtifact])
-    (:primary-key :opencloud-control-plane/entityId)
-    (:required [:opencloud-control-plane/entityId :opencloud-control-plane/providerName :opencloud-control-plane/apiProtocol :opencloud-control-plane/authMethod :opencloud-control-plane/isEnabled :opencloud-control-plane/lastSyncedAt])
-    (:invariant "A CloudProvider must have exactly one providerName and cannot be duplicated; apiProtocol and authMethod must be consistent with the register")
-    (:meaning "governs"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :opencloud-wire-verification/entityId)
+    (:required [:opencloud-wire-verification/entityId :opencloud-wire-verification/endpointPath :opencloud-wire-verification/httpMethod :opencloud-wire-verification/wireFormat :opencloud-wire-verification/protocolVersion :opencloud-wire-verification/isActive :opencloud-wire-verification/registeredAt])
+    (:invariant "Every ApiEndpoint must be linked to exactly one WireFormatSpec, and the response envelope must match the spec's envelopeTag, memberTag, and")
+    (:meaning "Invariant enforcer ensuring that API responses match the exact wire format of the target cloud provider, preserving structural differences t"))
 
-  (class :opencloud-control-plane/ApiEndpoint
+  (class :opencloud-wire-verification/CloudProvider
     (:extends [:kotoba/Resource])
-    (:implements [:opencloud-control-plane/DomainGovernedArtifact])
-    (:primary-key :opencloud-control-plane/entityId)
-    (:required [:opencloud-control-plane/entityId :opencloud-control-plane/endpointPath :opencloud-control-plane/httpMethod :opencloud-control-plane/responseFormat :opencloud-control-plane/requiresSignature :opencloud-control-plane/errorEnvelopeType])
-    (:invariant "Every ApiEndpoint with requiresSignature=true must be linked to at least one SignatureVerifier whose algorithm matches the endpoint's authMe")
-    (:meaning "enforces"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :opencloud-wire-verification/entityId)
+    (:required [:opencloud-wire-verification/entityId :opencloud-wire-verification/providerName :opencloud-wire-verification/regionCode :opencloud-wire-verification/authMode :opencloud-wire-verification/isEgressPermitted :opencloud-wire-verification/registeredAt])
+    (:invariant "A SignatureVerifier must not share any canonicalization logic with the actor that generates signatures; both must independently satisfy the")
+    (:meaning "Governance rule ensuring that the signature verifier implementation is independently written from the actor-side signer, sharing no canonica"))
 
-  (class :opencloud-control-plane/SignatureVerifier
+  (class :opencloud-wire-verification/PortabilityCheck
     (:extends [:kotoba/Resource])
-    (:implements [:opencloud-control-plane/DomainGovernedArtifact])
-    (:primary-key :opencloud-control-plane/entityId)
-    (:required [:opencloud-control-plane/entityId :opencloud-control-plane/algorithm :opencloud-control-plane/canonicalizationRules :opencloud-control-plane/conformanceSuiteRef :opencloud-control-plane/isIndependentlyImplemented :opencloud-control-plane/lastValidatedAt])
-    (:invariant "A WireFormatSpec linked to an ApiEndpoint must declare deviationFromRestJson; if isVerified=false, the endpoint cannot be used for conforman")
-    (:meaning "constrains"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :opencloud-wire-verification/entityId)
+    (:required [:opencloud-wire-verification/entityId :opencloud-wire-verification/checkStatus :opencloud-wire-verification/coverageRatio :opencloud-wire-verification/driftScore :opencloud-wire-verification/ranAt])
+    (:invariant "No ApiEndpoint may be linked to a WireFormatSpec belonging to a different CloudProvider; seed datasets must be scoped to their originating p")
+    (:meaning "Boundary rule preventing cross-provider state leakage, ensuring each cloud provider's endpoints, seed datasets, and wire formats remain isol"))
 
-  (class :opencloud-control-plane/SeedDataset
+  (class :opencloud-wire-verification/SeedDataset
     (:extends [:kotoba/Resource])
-    (:implements [:opencloud-control-plane/DomainGovernedArtifact])
-    (:primary-key :opencloud-control-plane/entityId)
-    (:required [:opencloud-control-plane/entityId :opencloud-control-plane/datasetName :opencloud-control-plane/resourcePath :opencloud-control-plane/recordCount :opencloud-control-plane/isAdvisory])
-    (:invariant "Each SeedDataset must reference exactly one CloudProvider via seedsProviderDataset; recordCount must be non-negative and isAdvisory must ali")
-    (:meaning "tracks"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :opencloud-wire-verification/entityId)
+    (:required [:opencloud-wire-verification/entityId :opencloud-wire-verification/datasetName :opencloud-wire-verification/resourceCount :opencloud-wire-verification/isLoaded :opencloud-wire-verification/loadedAt])
+    (:invariant "A SignatureVerifier with isVerified=false must not be used as a verification target; only activated verifiers with conformanceScore >= 1.0 m")
+    (:meaning "Classification rule distinguishing verification targets (servers that validate signatures) from fixtures (servers that do not), ensuring onl"))
 
-  (class :opencloud-control-plane/WireFormatSpec
+  (class :opencloud-wire-verification/SignatureVerifier
     (:extends [:kotoba/Resource])
-    (:implements [:opencloud-control-plane/DomainGovernedArtifact])
-    (:primary-key :opencloud-control-plane/entityId)
-    (:required [:opencloud-control-plane/entityId :opencloud-control-plane/specName :opencloud-control-plane/requestShape :opencloud-control-plane/responseShape :opencloud-control-plane/deviationFromRestJson :opencloud-control-plane/isVerified])
-    (:invariant "A PortabilityCheck is considered passing only when passRate >= 1.0 and isPassing=true; a failed check must not block subsequent runs but mus")
-    (:meaning "validates"))
-
-  (class :opencloud-control-plane/PortabilityCheck
-    (:extends [:kotoba/Resource])
-    (:implements [:opencloud-control-plane/DomainGovernedArtifact])
-    (:primary-key :opencloud-control-plane/entityId)
-    (:required [:opencloud-control-plane/entityId :opencloud-control-plane/toolName :opencloud-control-plane/targetProvider :opencloud-control-plane/passRate :opencloud-control-plane/isPassing :opencloud-control-plane/lastRunAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :opencloud-wire-verification/entityId)
+    (:required [:opencloud-wire-verification/entityId :opencloud-wire-verification/algorithm :opencloud-wire-verification/conformanceScore :opencloud-wire-verification/isVerified :opencloud-wire-verification/verifiedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A test harness that verifies whether a cloud posture or CSPM tool can operate against the emulator without modification."))
+    (:meaning "An independently implemented signature verification component (SigV4, bearer, etc.) used to validate request authenticity."))
 
-  (relation :opencloud-control-plane/hostsApiEndpoint
-    (:from :opencloud-control-plane/CloudProvider)
-    (:to :opencloud-control-plane/ApiEndpoint)
-    (:foreign-key :opencloud-control-plane/entityId))
+  (class :opencloud-wire-verification/WireFormatSpec
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :opencloud-wire-verification/entityId)
+    (:required [:opencloud-wire-verification/entityId :opencloud-wire-verification/formatName :opencloud-wire-verification/envelopeTag :opencloud-wire-verification/memberTag :opencloud-wire-verification/errorEnvelopeTag :opencloud-wire-verification/isCanonical])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A specification defining the exact wire-format structure for a cloud API response envelope."))
 
-  (relation :opencloud-control-plane/validatesEndpointSignature
-    (:from :opencloud-control-plane/SignatureVerifier)
-    (:to :opencloud-control-plane/ApiEndpoint)
-    (:foreign-key :opencloud-control-plane/entityId))
+  (relation :opencloud-wire-verification/providerEndpoints
+    (:from :opencloud-wire-verification/CloudProvider)
+    (:to :opencloud-wire-verification/ApiEndpoint)
+    (:foreign-key :opencloud-wire-verification/entityId))
 
-  (relation :opencloud-control-plane/seedsProviderDataset
-    (:from :opencloud-control-plane/SeedDataset)
-    (:to :opencloud-control-plane/CloudProvider)
-    (:foreign-key :opencloud-control-plane/entityId))
+  (relation :opencloud-wire-verification/endpointWireFormat
+    (:from :opencloud-wire-verification/ApiEndpoint)
+    (:to :opencloud-wire-verification/WireFormatSpec)
+    (:foreign-key :opencloud-wire-verification/entityId))
 
-  (relation :opencloud-control-plane/specifiesWireFormat
-    (:from :opencloud-control-plane/WireFormatSpec)
-    (:to :opencloud-control-plane/ApiEndpoint)
-    (:foreign-key :opencloud-control-plane/entityId))
+  (relation :opencloud-wire-verification/providerSeedDatasets
+    (:from :opencloud-wire-verification/CloudProvider)
+    (:to :opencloud-wire-verification/SeedDataset)
+    (:foreign-key :opencloud-wire-verification/entityId))
 
-  (relation :opencloud-control-plane/testsPortabilityAgainst
-    (:from :opencloud-control-plane/PortabilityCheck)
-    (:to :opencloud-control-plane/CloudProvider)
-    (:foreign-key :opencloud-control-plane/entityId))
+  (relation :opencloud-wire-verification/verifierChecks
+    (:from :opencloud-wire-verification/SignatureVerifier)
+    (:to :opencloud-wire-verification/PortabilityCheck)
+    (:foreign-key :opencloud-wire-verification/entityId))
 
-  (action :opencloud-control-plane/register-cloud-provider
-    (:target :opencloud-control-plane/CloudProvider)
+  (relation :opencloud-wire-verification/checkEndpoints
+    (:from :opencloud-wire-verification/PortabilityCheck)
+    (:to :opencloud-wire-verification/ApiEndpoint)
+    (:foreign-key :opencloud-wire-verification/entityId))
+
+  (cross-relation :opencloud-wire-verification/opencloudWireVerificationToRepositoryAnchor
+    (:from :opencloud-wire-verification/ApiEndpoint)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :opencloud-wire-verification/repositoryAnchorId))
+
+  (cross-relation :opencloud-wire-verification/opencloudWireVerificationToCanonicalParent
+    (:from :opencloud-wire-verification/ApiEndpoint)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :opencloud-wire-verification/canonicalTargetId))
+
+  (action :opencloud-wire-verification/register-cloud-provider
+    (:target :opencloud-wire-verification/CloudProvider)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new cloud provider (AWS, Azure, GCP) into the ontology with its protocol and auth configuration."))
+    (:meaning "Registers a new cloud provider (AWS, Azure, GCP, Kubernetes) with its control-plane surface and authentication mode."))
 
-  (action :opencloud-control-plane/activate-signature-verifier
-    (:target :opencloud-control-plane/SignatureVerifier)
+  (action :opencloud-wire-verification/deprecate-api-endpoint
+    (:target :opencloud-wire-verification/ApiEndpoint)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a signature verifier as active and triggers re-validation against the public conformance suite."))
+    (:meaning "Marks an API endpoint as inactive, preventing new requests from being routed to it."))
 
-  (action :opencloud-control-plane/load-seed-dataset
-    (:target :opencloud-control-plane/SeedDataset)
+  (action :opencloud-wire-verification/load-seed-dataset
+    (:target :opencloud-wire-verification/SeedDataset)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Loads an EDN fixture file into the emulator and associates it with the target cloud provider."))
+    (:meaning "Loads a seed dataset (EDN file) into the verification server to populate provider-specific fixtures."))
 
-  (action :opencloud-control-plane/run-portability-check
-    (:target :opencloud-control-plane/PortabilityCheck)
+  (action :opencloud-wire-verification/run-portability-check
+    (:target :opencloud-wire-verification/PortabilityCheck)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Executes a portability test against the emulator for an external cloud posture or CSPM tool."))
+    (:meaning "Initiates a cross-provider portability verification run comparing wire-format fidelity and behavioral equivalence."))
 
-  (action :opencloud-control-plane/deprecate-api-endpoint
-    (:target :opencloud-control-plane/ApiEndpoint)
+  (action :opencloud-wire-verification/activate-signature-verifier
+    (:target :opencloud-wire-verification/SignatureVerifier)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Flags an API endpoint as deprecated, removing it from active routing while preserving historical wire format specs."))
+    (:meaning "Activates a signature verifier after it has passed conformance testing against the official test suite."))
 
 )

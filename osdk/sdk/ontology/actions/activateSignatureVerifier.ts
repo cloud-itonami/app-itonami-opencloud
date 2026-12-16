@@ -17,17 +17,17 @@ export namespace activateSignatureVerifier {
       nullable: false;
       type: 'string';
     };
-    canonicalizationRules: {
-      displayName: 'CanonicalizationRules';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    conformanceSuiteRef: {
-      displayName: 'ConformanceSuiteRef';
+    conformanceScore: {
+      displayName: 'ConformanceScore';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,17 +59,23 @@ export namespace activateSignatureVerifier {
       nullable: false;
       type: 'string';
     };
-    isIndependentlyImplemented: {
-      displayName: 'IsIndependentlyImplemented';
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    lastValidatedAt: {
-      displayName: 'LastValidatedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,17 +89,23 @@ export namespace activateSignatureVerifier {
       nullable: false;
       type: 'string';
     };
+    verifiedAt: {
+      displayName: 'VerifiedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
   };
 
   /**
-   * Marks a signature verifier as active and triggers re-validation against the public conformance suite.
+   * Activates a signature verifier after it has passed conformance testing against the official test suite.
    */
   export interface Params {
     readonly algorithm: ActionParam.PrimitiveType<'string'>;
 
-    readonly canonicalizationRules: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly conformanceSuiteRef: ActionParam.PrimitiveType<'string'>;
+    readonly conformanceScore: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,19 +117,23 @@ export namespace activateSignatureVerifier {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isIndependentlyImplemented?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastValidatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a signature verifier as active and triggers re-validation against the public conformance suite.
+     * Activates a signature verifier after it has passed conformance testing against the official test suite.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateSignatureVerifier.Params,
@@ -132,29 +148,31 @@ export namespace activateSignatureVerifier {
 }
 
 /**
- * Marks a signature verifier as active and triggers re-validation against the public conformance suite.
+ * Activates a signature verifier after it has passed conformance testing against the official test suite.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} algorithm
- * @param {ActionParam.PrimitiveType<"string">} canonicalizationRules
- * @param {ActionParam.PrimitiveType<"string">} conformanceSuiteRef
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} conformanceScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isIndependentlyImplemented]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastValidatedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} isVerified
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
  */
 export interface activateSignatureVerifier extends ActionDefinition<activateSignatureVerifier.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateSignatureVerifier';
-    description: 'Marks a signature verifier as active and triggers re-validation against the public conformance suite.';
+    description: 'Activates a signature verifier after it has passed conformance testing against the official test suite.';
     displayName: 'Activate Signature Verifier';
     modifiedEntities: {
       SignatureVerifier: {

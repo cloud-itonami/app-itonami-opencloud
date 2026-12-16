@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace loadSeedDataset {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,23 +53,35 @@ export namespace loadSeedDataset {
       nullable: false;
       type: 'string';
     };
-    isAdvisory: {
-      displayName: 'IsAdvisory';
+    isLoaded: {
+      displayName: 'IsLoaded';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    recordCount: {
-      displayName: 'RecordCount';
+    loadedAt: {
+      displayName: 'LoadedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resourceCount: {
+      displayName: 'ResourceCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
-    };
-    resourcePath: {
-      displayName: 'ResourcePath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +98,11 @@ export namespace loadSeedDataset {
   };
 
   /**
-   * Loads an EDN fixture file into the emulator and associates it with the target cloud provider.
+   * Loads a seed dataset (EDN file) into the verification server to populate provider-specific fixtures.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly datasetName: ActionParam.PrimitiveType<'string'>;
@@ -95,11 +115,15 @@ export namespace loadSeedDataset {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAdvisory?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isLoaded: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly recordCount: ActionParam.PrimitiveType<'integer'>;
+    readonly loadedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly resourcePath: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resourceCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace loadSeedDataset {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Loads an EDN fixture file into the emulator and associates it with the target cloud provider.
+     * Loads a seed dataset (EDN file) into the verification server to populate provider-specific fixtures.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: loadSeedDataset.Params,
@@ -124,28 +148,31 @@ export namespace loadSeedDataset {
 }
 
 /**
- * Loads an EDN fixture file into the emulator and associates it with the target cloud provider.
+ * Loads a seed dataset (EDN file) into the verification server to populate provider-specific fixtures.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} datasetName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAdvisory]
- * @param {ActionParam.PrimitiveType<"integer">} recordCount
- * @param {ActionParam.PrimitiveType<"string">} resourcePath
+ * @param {ActionParam.PrimitiveType<"boolean">} isLoaded
+ * @param {ActionParam.PrimitiveType<"timestamp">} [loadedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} resourceCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface loadSeedDataset extends ActionDefinition<loadSeedDataset.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'loadSeedDataset';
-    description: 'Loads an EDN fixture file into the emulator and associates it with the target cloud provider.';
+    description: 'Loads a seed dataset (EDN file) into the verification server to populate provider-specific fixtures.';
     displayName: 'Load Seed Dataset';
     modifiedEntities: {
       SeedDataset: {

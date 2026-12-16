@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ApiEndpoint } from './ApiEndpoint.js';
+import type { PortabilityCheck } from './PortabilityCheck.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +18,22 @@ import type {
 export namespace SignatureVerifier {
   export type PropertyKeys =
     | 'algorithm'
-    | 'canonicalizationRules'
-    | 'conformanceSuiteRef'
+    | 'canonicalTargetId'
+    | 'conformanceScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isIndependentlyImplemented'
-    | 'lastValidatedAt'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly verifiedEndpoints: ApiEndpoint.ObjectSet;
+    readonly portabilityChecks: PortabilityCheck.ObjectSet;
   }
 
   export interface Props {
@@ -44,15 +46,15 @@ export namespace SignatureVerifier {
     /**
      *   property status: active
      *
-     *   display name: 'CanonicalizationRules'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly canonicalizationRules: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConformanceSuiteRef'
+     *   display name: 'ConformanceScore'
      */
-    readonly conformanceSuiteRef: $PropType['string'] | undefined;
+    readonly conformanceScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +88,21 @@ export namespace SignatureVerifier {
     /**
      *   property status: active
      *
-     *   display name: 'IsIndependentlyImplemented'
+     *   display name: 'IsVerified'
      */
-    readonly isIndependentlyImplemented: $PropType['boolean'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastValidatedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastValidatedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +115,12 @@ export namespace SignatureVerifier {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +151,7 @@ export interface SignatureVerifier extends $ObjectTypeDefinition {
     strictProps: SignatureVerifier.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SignatureVerifier';
-    description: 'An independently implemented signature verification routine that validates request authenticity without sharing code with any caller.';
+    description: 'An independently implemented signature verification component (SigV4, bearer, etc.) used to validate request authenticity.';
     displayName: 'Signature Verifier';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface SignatureVerifier extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      verifiedEndpoints: $ObjectMetadata.Link<ApiEndpoint, true>;
+      portabilityChecks: $ObjectMetadata.Link<PortabilityCheck, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +181,15 @@ export interface SignatureVerifier extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CanonicalizationRules'
+       *   display name: 'CanonicalTargetId'
        */
-      canonicalizationRules: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConformanceSuiteRef'
+       *   display name: 'ConformanceScore'
        */
-      conformanceSuiteRef: $PropertyDef<'string', 'nullable', 'single'>;
+      conformanceScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +223,21 @@ export interface SignatureVerifier extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsIndependentlyImplemented'
+       *   display name: 'IsVerified'
        */
-      isIndependentlyImplemented: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastValidatedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastValidatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +250,12 @@ export interface SignatureVerifier extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.SignatureVerifier';
     status: 'ACTIVE';

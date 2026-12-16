@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CloudProvider } from './CloudProvider.js';
+import type { SignatureVerifier } from './SignatureVerifier.js';
+import type { ApiEndpoint } from './ApiEndpoint.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,57 @@ import type {
 
 export namespace PortabilityCheck {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'checkStatus'
+    | 'coverageRatio'
     | 'createdAt'
+    | 'driftScore'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPassing'
-    | 'lastRunAt'
-    | 'passRate'
-    | 'targetProvider'
-    | 'toolName'
+    | 'ontologyVerificationState'
+    | 'ranAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly portabilityChecks: CloudProvider.ObjectSet;
+    readonly checkedEndpoints: ApiEndpoint.ObjectSet;
+    readonly verifier: $SingleLinkAccessor<SignatureVerifier>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CheckStatus'
+     */
+    readonly checkStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoverageRatio'
+     */
+    readonly coverageRatio: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DriftScore'
+     */
+    readonly driftScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +96,21 @@ export namespace PortabilityCheck {
     /**
      *   property status: active
      *
-     *   display name: 'IsPassing'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPassing: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastRunAt'
+     *   display name: 'RanAt'
      */
-    readonly lastRunAt: $PropType['timestamp'] | undefined;
+    readonly ranAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PassRate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly passRate: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetProvider'
-     */
-    readonly targetProvider: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ToolName'
-     */
-    readonly toolName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +153,7 @@ export interface PortabilityCheck extends $ObjectTypeDefinition {
     strictProps: PortabilityCheck.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PortabilityCheck';
-    description: 'A test harness that verifies whether a cloud posture or CSPM tool can operate against the emulator without modification.';
+    description: 'A cross-provider portability verification run comparing wire-format fidelity and behavioral equivalence.';
     displayName: 'Portability Check';
     icon: {
       type: 'blueprint';
@@ -146,13 +162,14 @@ export interface PortabilityCheck extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      portabilityChecks: $ObjectMetadata.Link<CloudProvider, true>;
+      checkedEndpoints: $ObjectMetadata.Link<ApiEndpoint, true>;
+      verifier: $ObjectMetadata.Link<SignatureVerifier, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +178,33 @@ export interface PortabilityCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CheckStatus'
+       */
+      checkStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoverageRatio'
+       */
+      coverageRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DriftScore'
+       */
+      driftScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +232,21 @@ export interface PortabilityCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPassing'
+       *   display name: 'OntologyVerificationState'
        */
-      isPassing: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastRunAt'
+       *   display name: 'RanAt'
        */
-      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ranAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PassRate'
+       *   display name: 'RepositoryAnchorId'
        */
-      passRate: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetProvider'
-       */
-      targetProvider: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ToolName'
-       */
-      toolName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

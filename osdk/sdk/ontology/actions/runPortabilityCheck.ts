@@ -11,11 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runPortabilityCheck {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    checkStatus: {
+      displayName: 'CheckStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    coverageRatio: {
+      displayName: 'CoverageRatio';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    driftScore: {
+      displayName: 'DriftScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,34 +65,22 @@ export namespace runPortabilityCheck {
       nullable: false;
       type: 'string';
     };
-    isPassing: {
-      displayName: 'IsPassing';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    lastRunAt: {
-      displayName: 'LastRunAt';
+    ranAt: {
+      displayName: 'RanAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    passRate: {
-      displayName: 'PassRate';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    targetProvider: {
-      displayName: 'TargetProvider';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    toolName: {
-      displayName: 'ToolName';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,10 +98,18 @@ export namespace runPortabilityCheck {
   };
 
   /**
-   * Executes a portability test against the emulator for an external cloud posture or CSPM tool.
+   * Initiates a cross-provider portability verification run comparing wire-format fidelity and behavioral equivalence.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly checkStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly coverageRatio: ActionParam.PrimitiveType<'double'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly driftScore: ActionParam.PrimitiveType<'double'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,15 +119,11 @@ export namespace runPortabilityCheck {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPassing?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastRunAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ranAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly passRate: ActionParam.PrimitiveType<'double'>;
-
-    readonly targetProvider: ActionParam.PrimitiveType<'string'>;
-
-    readonly toolName: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace runPortabilityCheck {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes a portability test against the emulator for an external cloud posture or CSPM tool.
+     * Initiates a cross-provider portability verification run comparing wire-format fidelity and behavioral equivalence.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runPortabilityCheck.Params,
@@ -132,29 +148,31 @@ export namespace runPortabilityCheck {
 }
 
 /**
- * Executes a portability test against the emulator for an external cloud posture or CSPM tool.
+ * Initiates a cross-provider portability verification run comparing wire-format fidelity and behavioral equivalence.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} checkStatus
+ * @param {ActionParam.PrimitiveType<"double">} coverageRatio
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} driftScore
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPassing]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRunAt]
- * @param {ActionParam.PrimitiveType<"double">} passRate
- * @param {ActionParam.PrimitiveType<"string">} targetProvider
- * @param {ActionParam.PrimitiveType<"string">} toolName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [ranAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runPortabilityCheck extends ActionDefinition<runPortabilityCheck.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runPortabilityCheck';
-    description: 'Executes a portability test against the emulator for an external cloud posture or CSPM tool.';
+    description: 'Initiates a cross-provider portability verification run comparing wire-format fidelity and behavioral equivalence.';
     displayName: 'Run Portability Check';
     modifiedEntities: {
       PortabilityCheck: {

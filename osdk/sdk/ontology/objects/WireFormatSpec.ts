@@ -17,36 +17,39 @@ import type {
 
 export namespace WireFormatSpec {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deviationFromRestJson'
     | 'egressPermitted'
     | 'entityId'
+    | 'envelopeTag'
+    | 'errorEnvelopeTag'
     | 'executionMode'
+    | 'formatName'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'requestShape'
-    | 'responseShape'
-    | 'specName'
+    | 'isCanonical'
+    | 'memberTag'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly wireFormatSpecs: ApiEndpoint.ObjectSet;
+    readonly endpoint: $SingleLinkAccessor<ApiEndpoint>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeviationFromRestJson'
+     *   display name: 'CreatedAt'
      */
-    readonly deviationFromRestJson: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -62,9 +65,27 @@ export namespace WireFormatSpec {
     /**
      *   property status: active
      *
+     *   display name: 'EnvelopeTag'
+     */
+    readonly envelopeTag: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ErrorEnvelopeTag'
+     */
+    readonly errorEnvelopeTag: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FormatName'
+     */
+    readonly formatName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +95,27 @@ export namespace WireFormatSpec {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsCanonical'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isCanonical: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestShape'
+     *   display name: 'MemberTag'
      */
-    readonly requestShape: $PropType['string'] | undefined;
+    readonly memberTag: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseShape'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly responseShape: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpecName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly specName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface WireFormatSpec extends $ObjectTypeDefinition {
     strictProps: WireFormatSpec.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WireFormatSpec';
-    description: 'A formal specification of the exact wire-level request/response shape that the emulator must reproduce for a given API action.';
+    description: 'A specification defining the exact wire-format structure for a cloud API response envelope.';
     displayName: 'Wire Format Specification';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface WireFormatSpec extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      wireFormatSpecs: $ObjectMetadata.Link<ApiEndpoint, true>;
+      endpoint: $ObjectMetadata.Link<ApiEndpoint, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,15 @@ export interface WireFormatSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeviationFromRestJson'
+       *   display name: 'CreatedAt'
        */
-      deviationFromRestJson: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +206,27 @@ export interface WireFormatSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EnvelopeTag'
+       */
+      envelopeTag: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ErrorEnvelopeTag'
+       */
+      errorEnvelopeTag: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FormatName'
+       */
+      formatName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +236,27 @@ export interface WireFormatSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsCanonical'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCanonical: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestShape'
+       *   display name: 'MemberTag'
        */
-      requestShape: $PropertyDef<'string', 'nullable', 'single'>;
+      memberTag: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseShape'
+       *   display name: 'OntologyVerificationState'
        */
-      responseShape: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpecName'
+       *   display name: 'RepositoryAnchorId'
        */
-      specName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

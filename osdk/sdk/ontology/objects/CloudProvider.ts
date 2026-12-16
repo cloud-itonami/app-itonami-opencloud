@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ApiEndpoint } from './ApiEndpoint.js';
 import type { SeedDataset } from './SeedDataset.js';
-import type { PortabilityCheck } from './PortabilityCheck.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,38 +18,40 @@ import type {
 
 export namespace CloudProvider {
   export type PropertyKeys =
-    | 'apiProtocol'
-    | 'authMethod'
+    | 'authMode'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnabled'
-    | 'lastSyncedAt'
+    | 'isEgressPermitted'
+    | 'ontologyVerificationState'
     | 'providerName'
+    | 'regionCode'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly apiEndpoints: ApiEndpoint.ObjectSet;
-    readonly seededProvider: $SingleLinkAccessor<SeedDataset>;
-    readonly testedProvider: $SingleLinkAccessor<PortabilityCheck>;
+    readonly endpoints: ApiEndpoint.ObjectSet;
+    readonly seedDatasets: SeedDataset.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApiProtocol'
+     *   display name: 'AuthMode'
      */
-    readonly apiProtocol: $PropType['string'] | undefined;
+    readonly authMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AuthMethod'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly authMethod: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -84,21 +85,39 @@ export namespace CloudProvider {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnabled'
+     *   display name: 'IsEgressPermitted'
      */
-    readonly isEnabled: $PropType['boolean'] | undefined;
+    readonly isEgressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProviderName'
      */
     readonly providerName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegionCode'
+     */
+    readonly regionCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +160,7 @@ export interface CloudProvider extends $ObjectTypeDefinition {
     strictProps: CloudProvider.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CloudProvider';
-    description: 'A cloud vendor (AWS, Azure, GCP) whose control-plane API surface is emulated by the opencloud server.';
+    description: 'A cloud service provider (AWS, Azure, GCP, Kubernetes) with its control-plane surface and seed configuration.';
     displayName: 'Cloud Provider';
     icon: {
       type: 'blueprint';
@@ -150,15 +169,14 @@ export interface CloudProvider extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      apiEndpoints: $ObjectMetadata.Link<ApiEndpoint, true>;
-      seededProvider: $ObjectMetadata.Link<SeedDataset, false>;
-      testedProvider: $ObjectMetadata.Link<PortabilityCheck, false>;
+      endpoints: $ObjectMetadata.Link<ApiEndpoint, true>;
+      seedDatasets: $ObjectMetadata.Link<SeedDataset, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +185,15 @@ export interface CloudProvider extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ApiProtocol'
+       *   display name: 'AuthMode'
        */
-      apiProtocol: $PropertyDef<'string', 'nullable', 'single'>;
+      authMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AuthMethod'
+       *   display name: 'CanonicalTargetId'
        */
-      authMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,21 +227,39 @@ export interface CloudProvider extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnabled'
+       *   display name: 'IsEgressPermitted'
        */
-      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isEgressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProviderName'
        */
       providerName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegionCode'
+       */
+      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

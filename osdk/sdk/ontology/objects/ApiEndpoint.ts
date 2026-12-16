@@ -2,8 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CloudProvider } from './CloudProvider.js';
-import type { SignatureVerifier } from './SignatureVerifier.js';
 import type { WireFormatSpec } from './WireFormatSpec.js';
+import type { PortabilityCheck } from './PortabilityCheck.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +21,38 @@ import type {
 
 export namespace ApiEndpoint {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'endpointPath'
     | 'entityId'
-    | 'errorEnvelopeType'
     | 'executionMode'
     | 'governanceStatus'
     | 'httpMethod'
-    | 'requiresSignature'
-    | 'responseFormat'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'protocolVersion'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'wireFormat';
 
   export interface Links {
-    readonly hostingProvider: $SingleLinkAccessor<CloudProvider>;
-    readonly specifiedEndpoint: $SingleLinkAccessor<WireFormatSpec>;
-    readonly verifyingSignature: $SingleLinkAccessor<SignatureVerifier>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly check: $SingleLinkAccessor<PortabilityCheck>;
+    readonly provider: $SingleLinkAccessor<CloudProvider>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly wireFormatSpecs: WireFormatSpec.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,12 +80,6 @@ export namespace ApiEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'ErrorEnvelopeType'
-     */
-    readonly errorEnvelopeType: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -90,15 +98,33 @@ export namespace ApiEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'RequiresSignature'
+     *   display name: 'IsActive'
      */
-    readonly requiresSignature: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseFormat'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly responseFormat: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProtocolVersion'
+     */
+    readonly protocolVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,6 +137,12 @@ export namespace ApiEndpoint {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WireFormat'
+     */
+    readonly wireFormat: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -141,7 +173,7 @@ export interface ApiEndpoint extends $ObjectTypeDefinition {
     strictProps: ApiEndpoint.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ApiEndpoint';
-    description: 'A specific control-plane endpoint (e.g., EC2 DescribeInstances, IAM ListUsers) that the server routes and answers.';
+    description: 'A cloud control-plane API endpoint definition with wire-format specification, protocol binding, and lifecycle state.';
     displayName: 'API Endpoint';
     icon: {
       type: 'blueprint';
@@ -150,20 +182,28 @@ export interface ApiEndpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostingProvider: $ObjectMetadata.Link<CloudProvider, false>;
-      specifiedEndpoint: $ObjectMetadata.Link<WireFormatSpec, false>;
-      verifyingSignature: $ObjectMetadata.Link<SignatureVerifier, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      check: $ObjectMetadata.Link<PortabilityCheck, false>;
+      provider: $ObjectMetadata.Link<CloudProvider, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      wireFormatSpecs: $ObjectMetadata.Link<WireFormatSpec, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,12 +231,6 @@ export interface ApiEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ErrorEnvelopeType'
-       */
-      errorEnvelopeType: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -215,15 +249,33 @@ export interface ApiEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RequiresSignature'
+       *   display name: 'IsActive'
        */
-      requiresSignature: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseFormat'
+       *   display name: 'OntologyVerificationState'
        */
-      responseFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProtocolVersion'
+       */
+      protocolVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,6 +288,12 @@ export interface ApiEndpoint extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WireFormat'
+       */
+      wireFormat: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ApiEndpoint';
     status: 'ACTIVE';
