@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-opencloud" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-opencloud-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.opencloudcontrolplane" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.opencloudwireverification" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiOpencloud" as const;
-export const ONTOLOGY_DISPLAY_NAME = "OpenCloud Control-Plane Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for wire-compatible AWS, Azure, and GCP control-plane API emulation used to verify cloud posture, CSPM, and inventory tooling without real credentials or billing." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/opencloud-control-plane-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "OpenCloud Wire Verification Ontology" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for verifying cloud control-plane API wire-format fidelity across AWS, Azure, and GCP providers through signature validation, portability checks, and seed dataset management." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "opencloudWireVerificationToRepositoryAnchor",
+    "fromObject": "ApiEndpoint",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "opencloudWireVerificationToCanonicalParent",
+    "fromObject": "ApiEndpoint",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 1 as const;
+export const SDK_PACKAGE_NAME = "@itonami/opencloud-wire-verification-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,20 +39,20 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "CloudProvider": "entityId",
   "ApiEndpoint": "entityId",
-  "SignatureVerifier": "entityId",
+  "CloudProvider": "entityId",
+  "PortabilityCheck": "entityId",
   "SeedDataset": "entityId",
-  "WireFormatSpec": "entityId",
-  "PortabilityCheck": "entityId"
+  "SignatureVerifier": "entityId",
+  "WireFormatSpec": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "register-cloud-provider": {
     "objectType": "CloudProvider",
     "primaryKey": "entityId"
   },
-  "activate-signature-verifier": {
-    "objectType": "SignatureVerifier",
+  "deprecate-api-endpoint": {
+    "objectType": "ApiEndpoint",
     "primaryKey": "entityId"
   },
   "load-seed-dataset": {
@@ -41,8 +63,8 @@ export const ACTION_BINDINGS = {
     "objectType": "PortabilityCheck",
     "primaryKey": "entityId"
   },
-  "deprecate-api-endpoint": {
-    "objectType": "ApiEndpoint",
+  "activate-signature-verifier": {
+    "objectType": "SignatureVerifier",
     "primaryKey": "entityId"
   }
 } as const;

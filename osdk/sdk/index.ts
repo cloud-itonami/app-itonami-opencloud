@@ -13,6 +13,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ApiEndpoint,
   CloudProvider,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PortabilityCheck,
   SeedDataset,
   SignatureVerifier,

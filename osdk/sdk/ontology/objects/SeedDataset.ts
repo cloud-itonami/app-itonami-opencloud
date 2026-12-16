@@ -17,23 +17,32 @@ import type {
 
 export namespace SeedDataset {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'datasetName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAdvisory'
-    | 'recordCount'
-    | 'resourcePath'
+    | 'isLoaded'
+    | 'loadedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resourceCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly seedDatasets: CloudProvider.ObjectSet;
+    readonly provider: $SingleLinkAccessor<CloudProvider>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +82,33 @@ export namespace SeedDataset {
     /**
      *   property status: active
      *
-     *   display name: 'IsAdvisory'
+     *   display name: 'IsLoaded'
      */
-    readonly isAdvisory: $PropType['boolean'] | undefined;
+    readonly isLoaded: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordCount'
+     *   display name: 'LoadedAt'
      */
-    readonly recordCount: $PropType['integer'] | undefined;
+    readonly loadedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResourcePath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly resourcePath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResourceCount'
+     */
+    readonly resourceCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface SeedDataset extends $ObjectTypeDefinition {
     strictProps: SeedDataset.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SeedDataset';
-    description: 'A fixture dataset (EDN file) that populates the emulator with realistic inventory and posture data for a given provider.';
+    description: 'A seed dataset file (EDN) used to populate provider-specific fixtures for verification.';
     displayName: 'Seed Dataset';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface SeedDataset extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      seedDatasets: $ObjectMetadata.Link<CloudProvider, true>;
+      provider: $ObjectMetadata.Link<CloudProvider, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +217,33 @@ export interface SeedDataset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAdvisory'
+       *   display name: 'IsLoaded'
        */
-      isAdvisory: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isLoaded: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordCount'
+       *   display name: 'LoadedAt'
        */
-      recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      loadedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResourcePath'
+       *   display name: 'OntologyVerificationState'
        */
-      resourcePath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResourceCount'
+       */
+      resourceCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

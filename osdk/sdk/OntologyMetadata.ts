@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/opencloud-control-plane-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/opencloud-wire-verification-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.cloud-itonami-app-itonami-opencloud-v1';
 /**

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deprecateApiEndpoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,12 +41,6 @@ export namespace deprecateApiEndpoint {
       nullable: false;
       type: 'string';
     };
-    errorEnvelopeType: {
-      displayName: 'ErrorEnvelopeType';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -59,16 +59,34 @@ export namespace deprecateApiEndpoint {
       nullable: false;
       type: 'string';
     };
-    requiresSignature: {
-      displayName: 'RequiresSignature';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    responseFormat: {
-      displayName: 'ResponseFormat';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    protocolVersion: {
+      displayName: 'ProtocolVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -83,12 +101,20 @@ export namespace deprecateApiEndpoint {
       nullable: false;
       type: 'string';
     };
+    wireFormat: {
+      displayName: 'WireFormat';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Flags an API endpoint as deprecated, removing it from active routing while preserving historical wire format specs.
+   * Marks an API endpoint as inactive, preventing new requests from being routed to it.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,27 +123,33 @@ export namespace deprecateApiEndpoint {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly errorEnvelopeType?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly httpMethod: ActionParam.PrimitiveType<'string'>;
 
-    readonly requiresSignature?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly responseFormat: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly protocolVersion?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly wireFormat: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Flags an API endpoint as deprecated, removing it from active routing while preserving historical wire format specs.
+     * Marks an API endpoint as inactive, preventing new requests from being routed to it.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deprecateApiEndpoint.Params,
@@ -132,29 +164,33 @@ export namespace deprecateApiEndpoint {
 }
 
 /**
- * Flags an API endpoint as deprecated, removing it from active routing while preserving historical wire format specs.
+ * Marks an API endpoint as inactive, preventing new requests from being routed to it.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} endpointPath
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} [errorEnvelopeType]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} httpMethod
- * @param {ActionParam.PrimitiveType<"boolean">} [requiresSignature]
- * @param {ActionParam.PrimitiveType<"string">} responseFormat
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [protocolVersion]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} wireFormat
  */
 export interface deprecateApiEndpoint extends ActionDefinition<deprecateApiEndpoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deprecateApiEndpoint';
-    description: 'Flags an API endpoint as deprecated, removing it from active routing while preserving historical wire format specs.';
+    description: 'Marks an API endpoint as inactive, preventing new requests from being routed to it.';
     displayName: 'Deprecate API Endpoint';
     modifiedEntities: {
       ApiEndpoint: {

@@ -11,16 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerCloudProvider {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    apiProtocol: {
-      displayName: 'ApiProtocol';
+    authMode: {
+      displayName: 'AuthMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    authMethod: {
-      displayName: 'AuthMethod';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,22 +53,40 @@ export namespace registerCloudProvider {
       nullable: false;
       type: 'string';
     };
-    isEnabled: {
-      displayName: 'IsEnabled';
+    isEgressPermitted: {
+      displayName: 'IsEgressPermitted';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastSyncedAt: {
-      displayName: 'LastSyncedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     providerName: {
       displayName: 'ProviderName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    regionCode: {
+      displayName: 'RegionCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +104,12 @@ export namespace registerCloudProvider {
   };
 
   /**
-   * Registers a new cloud provider (AWS, Azure, GCP) into the ontology with its protocol and auth configuration.
+   * Registers a new cloud provider (AWS, Azure, GCP, Kubernetes) with its control-plane surface and authentication mode.
    */
   export interface Params {
-    readonly apiProtocol: ActionParam.PrimitiveType<'string'>;
+    readonly authMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly authMethod: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +121,17 @@ export namespace registerCloudProvider {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isEgressPermitted?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly providerName: ActionParam.PrimitiveType<'string'>;
+
+    readonly regionCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerCloudProvider {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new cloud provider (AWS, Azure, GCP) into the ontology with its protocol and auth configuration.
+     * Registers a new cloud provider (AWS, Azure, GCP, Kubernetes) with its control-plane surface and authentication mode.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerCloudProvider.Params,
@@ -132,29 +156,32 @@ export namespace registerCloudProvider {
 }
 
 /**
- * Registers a new cloud provider (AWS, Azure, GCP) into the ontology with its protocol and auth configuration.
+ * Registers a new cloud provider (AWS, Azure, GCP, Kubernetes) with its control-plane surface and authentication mode.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} apiProtocol
- * @param {ActionParam.PrimitiveType<"string">} authMethod
+ * @param {ActionParam.PrimitiveType<"string">} authMode
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isEnabled]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEgressPermitted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} providerName
+ * @param {ActionParam.PrimitiveType<"string">} regionCode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerCloudProvider extends ActionDefinition<registerCloudProvider.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerCloudProvider';
-    description: 'Registers a new cloud provider (AWS, Azure, GCP) into the ontology with its protocol and auth configuration.';
+    description: 'Registers a new cloud provider (AWS, Azure, GCP, Kubernetes) with its control-plane surface and authentication mode.';
     displayName: 'Register Cloud Provider';
     modifiedEntities: {
       CloudProvider: {

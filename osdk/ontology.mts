@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,84 +34,101 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-opencloud under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objCloudProvider = defineObject({
-  apiName: "CloudProvider",
-  displayName: "Cloud Provider",
-  pluralDisplayName: "Cloud Providers",
-  description: "A cloud vendor (AWS, Azure, GCP) whose control-plane API surface is emulated by the opencloud server.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    providerName: str(),
-    apiProtocol: str(),
-    authMethod: str(),
-    isEnabled: bool(),
-    lastSyncedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objApiEndpoint = defineObject({
   apiName: "ApiEndpoint",
   displayName: "API Endpoint",
   pluralDisplayName: "API Endpoints",
-  description: "A specific control-plane endpoint (e.g., EC2 DescribeInstances, IAM ListUsers) that the server routes and answers.",
+  description: "A cloud control-plane API endpoint definition with wire-format specification, protocol binding, and lifecycle state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -116,84 +136,44 @@ export const objApiEndpoint = defineObject({
     entityId: str(),
     endpointPath: str(),
     httpMethod: str(),
-    responseFormat: str(),
-    requiresSignature: bool(),
-    errorEnvelopeType: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    wireFormat: str(),
+    protocolVersion: str(),
+    isActive: bool(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSignatureVerifier = defineObject({
-  apiName: "SignatureVerifier",
-  displayName: "Signature Verifier",
-  pluralDisplayName: "Signature Verifiers",
-  description: "An independently implemented signature verification routine that validates request authenticity without sharing code with any caller.",
+export const objCloudProvider = defineObject({
+  apiName: "CloudProvider",
+  displayName: "Cloud Provider",
+  pluralDisplayName: "Cloud Providers",
+  description: "A cloud service provider (AWS, Azure, GCP, Kubernetes) with its control-plane surface and seed configuration.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    algorithm: str(),
-    canonicalizationRules: str(),
-    conformanceSuiteRef: str(),
-    isIndependentlyImplemented: bool(),
-    lastValidatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSeedDataset = defineObject({
-  apiName: "SeedDataset",
-  displayName: "Seed Dataset",
-  pluralDisplayName: "Seed Datasets",
-  description: "A fixture dataset (EDN file) that populates the emulator with realistic inventory and posture data for a given provider.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    datasetName: str(),
-    resourcePath: str(),
-    recordCount: int(),
-    isAdvisory: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objWireFormatSpec = defineObject({
-  apiName: "WireFormatSpec",
-  displayName: "Wire Format Specification",
-  pluralDisplayName: "Wire Format Specifications",
-  description: "A formal specification of the exact wire-level request/response shape that the emulator must reproduce for a given API action.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    specName: str(),
-    requestShape: str(),
-    responseShape: str(),
-    deviationFromRestJson: str(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    providerName: str(),
+    regionCode: str(),
+    authMode: str(),
+    isEgressPermitted: bool(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,99 +183,134 @@ export const objPortabilityCheck = defineObject({
   apiName: "PortabilityCheck",
   displayName: "Portability Check",
   pluralDisplayName: "Portability Checks",
-  description: "A test harness that verifies whether a cloud posture or CSPM tool can operate against the emulator without modification.",
+  description: "A cross-provider portability verification run comparing wire-format fidelity and behavioral equivalence.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    toolName: str(),
-    targetProvider: str(),
-    passRate: dbl(),
-    isPassing: bool(),
-    lastRunAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    checkStatus: str(),
+    coverageRatio: dbl(),
+    driftScore: dbl(),
+    ranAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkHostsApiEndpoint = defineLink({
-  apiName: "hostsApiEndpoint",
+export const objSeedDataset = defineObject({
+  apiName: "SeedDataset",
+  displayName: "Seed Dataset",
+  pluralDisplayName: "Seed Datasets",
+  description: "A seed dataset file (EDN) used to populate provider-specific fixtures for verification.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    datasetName: str(),
+    resourceCount: int(),
+    isLoaded: bool(),
+    loadedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSignatureVerifier = defineObject({
+  apiName: "SignatureVerifier",
+  displayName: "Signature Verifier",
+  pluralDisplayName: "Signature Verifiers",
+  description: "An independently implemented signature verification component (SigV4, bearer, etc.) used to validate request authenticity.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    algorithm: str(),
+    conformanceScore: dbl(),
+    isVerified: bool(),
+    verifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objWireFormatSpec = defineObject({
+  apiName: "WireFormatSpec",
+  displayName: "Wire Format Specification",
+  pluralDisplayName: "Wire Format Specifications",
+  description: "A specification defining the exact wire-format structure for a cloud API response envelope.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    formatName: str(),
+    envelopeTag: str(),
+    memberTag: str(),
+    errorEnvelopeTag: str(),
+    isCanonical: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkProviderEndpoints = defineLink({
+  apiName: "providerEndpoints",
   one: {
     object: objCloudProvider,
     metadata: {
-      apiName: "apiEndpoints",
-      displayName: "apiEndpoints",
-      pluralDisplayName: "apiEndpoints",
+      apiName: "endpoints",
+      displayName: "endpoints",
+      pluralDisplayName: "endpoints",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objApiEndpoint,
     metadata: {
-      apiName: "hostingProvider",
-      displayName: "hostingProvider",
-      pluralDisplayName: "hostingProvider",
+      apiName: "provider",
+      displayName: "provider",
+      pluralDisplayName: "provider",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkValidatesEndpointSignature = defineLink({
-  apiName: "validatesEndpointSignature",
+export const linkEndpointWireFormat = defineLink({
+  apiName: "endpointWireFormat",
   one: {
-    object: objSignatureVerifier,
-    metadata: {
-      apiName: "verifiedEndpoints",
-      displayName: "verifiedEndpoints",
-      pluralDisplayName: "verifiedEndpoints",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objApiEndpoint,
-    metadata: {
-      apiName: "verifyingSignature",
-      displayName: "verifyingSignature",
-      pluralDisplayName: "verifyingSignature",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSeedsProviderDataset = defineLink({
-  apiName: "seedsProviderDataset",
-  one: {
-    object: objSeedDataset,
-    metadata: {
-      apiName: "seedDatasets",
-      displayName: "seedDatasets",
-      pluralDisplayName: "seedDatasets",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCloudProvider,
-    metadata: {
-      apiName: "seededProvider",
-      displayName: "seededProvider",
-      pluralDisplayName: "seededProvider",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSpecifiesWireFormat = defineLink({
-  apiName: "specifiesWireFormat",
-  one: {
-    object: objWireFormatSpec,
     metadata: {
       apiName: "wireFormatSpecs",
       displayName: "wireFormatSpecs",
@@ -304,21 +319,44 @@ export const linkSpecifiesWireFormat = defineLink({
     },
   },
   toMany: {
-    object: objApiEndpoint,
+    object: objWireFormatSpec,
     metadata: {
-      apiName: "specifiedEndpoint",
-      displayName: "specifiedEndpoint",
-      pluralDisplayName: "specifiedEndpoint",
+      apiName: "endpoint",
+      displayName: "endpoint",
+      pluralDisplayName: "endpoint",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkTestsPortabilityAgainst = defineLink({
-  apiName: "testsPortabilityAgainst",
+export const linkProviderSeedDatasets = defineLink({
+  apiName: "providerSeedDatasets",
   one: {
-    object: objPortabilityCheck,
+    object: objCloudProvider,
+    metadata: {
+      apiName: "seedDatasets",
+      displayName: "seedDatasets",
+      pluralDisplayName: "seedDatasets",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSeedDataset,
+    metadata: {
+      apiName: "provider",
+      displayName: "provider",
+      pluralDisplayName: "provider",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkVerifierChecks = defineLink({
+  apiName: "verifierChecks",
+  one: {
+    object: objSignatureVerifier,
     metadata: {
       apiName: "portabilityChecks",
       displayName: "portabilityChecks",
@@ -327,85 +365,97 @@ export const linkTestsPortabilityAgainst = defineLink({
     },
   },
   toMany: {
-    object: objCloudProvider,
+    object: objPortabilityCheck,
     metadata: {
-      apiName: "testedProvider",
-      displayName: "testedProvider",
-      pluralDisplayName: "testedProvider",
+      apiName: "verifier",
+      displayName: "verifier",
+      pluralDisplayName: "verifier",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkCheckEndpoints = defineLink({
+  apiName: "checkEndpoints",
+  one: {
+    object: objPortabilityCheck,
+    metadata: {
+      apiName: "checkedEndpoints",
+      displayName: "checkedEndpoints",
+      pluralDisplayName: "checkedEndpoints",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objApiEndpoint,
+    metadata: {
+      apiName: "check",
+      displayName: "check",
+      pluralDisplayName: "check",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "opencloudWireVerificationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "opencloudWireVerificationGovernedRecords",
+      displayName: "opencloudWireVerificationGovernedRecords",
+      pluralDisplayName: "opencloudWireVerificationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objApiEndpoint,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "opencloudWireVerificationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "opencloudWireVerificationDomainItems",
+      displayName: "opencloudWireVerificationDomainItems",
+      pluralDisplayName: "opencloudWireVerificationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objApiEndpoint,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterCloudProvider = defineCreateObjectAction({
   objectType: objCloudProvider,
   apiName: "register-cloud-provider",
   displayName: "Register Cloud Provider",
-  description: "Registers a new cloud provider (AWS, Azure, GCP) into the ontology with its protocol and auth configuration.",
+  description: "Registers a new cloud provider (AWS, Azure, GCP, Kubernetes) with its control-plane surface and authentication mode.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     providerName: reqStr(),
-    apiProtocol: reqStr(),
-    authMethod: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateSignatureVerifier = defineCreateObjectAction({
-  objectType: objSignatureVerifier,
-  apiName: "activate-signature-verifier",
-  displayName: "Activate Signature Verifier",
-  description: "Marks a signature verifier as active and triggers re-validation against the public conformance suite.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    algorithm: reqStr(),
-    canonicalizationRules: reqStr(),
-    conformanceSuiteRef: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionLoadSeedDataset = defineCreateObjectAction({
-  objectType: objSeedDataset,
-  apiName: "load-seed-dataset",
-  displayName: "Load Seed Dataset",
-  description: "Loads an EDN fixture file into the emulator and associates it with the target cloud provider.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    datasetName: reqStr(),
-    resourcePath: reqStr(),
-    recordCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunPortabilityCheck = defineCreateObjectAction({
-  objectType: objPortabilityCheck,
-  apiName: "run-portability-check",
-  displayName: "Run Portability Check",
-  description: "Executes a portability test against the emulator for an external cloud posture or CSPM tool.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    toolName: reqStr(),
-    targetProvider: reqStr(),
-    passRate: reqDbl(),
+    regionCode: reqStr(),
+    authMode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +468,70 @@ export const actionDeprecateApiEndpoint = defineCreateObjectAction({
   objectType: objApiEndpoint,
   apiName: "deprecate-api-endpoint",
   displayName: "Deprecate API Endpoint",
-  description: "Flags an API endpoint as deprecated, removing it from active routing while preserving historical wire format specs.",
+  description: "Marks an API endpoint as inactive, preventing new requests from being routed to it.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     endpointPath: reqStr(),
     httpMethod: reqStr(),
-    responseFormat: reqStr(),
+    wireFormat: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionLoadSeedDataset = defineCreateObjectAction({
+  objectType: objSeedDataset,
+  apiName: "load-seed-dataset",
+  displayName: "Load Seed Dataset",
+  description: "Loads a seed dataset (EDN file) into the verification server to populate provider-specific fixtures.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    datasetName: reqStr(),
+    resourceCount: reqInt(),
+    isLoaded: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunPortabilityCheck = defineCreateObjectAction({
+  objectType: objPortabilityCheck,
+  apiName: "run-portability-check",
+  displayName: "Run Portability Check",
+  description: "Initiates a cross-provider portability verification run comparing wire-format fidelity and behavioral equivalence.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    checkStatus: reqStr(),
+    coverageRatio: reqDbl(),
+    driftScore: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionActivateSignatureVerifier = defineCreateObjectAction({
+  objectType: objSignatureVerifier,
+  apiName: "activate-signature-verifier",
+  displayName: "Activate Signature Verifier",
+  description: "Activates a signature verifier after it has passed conformance testing against the official test suite.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    algorithm: reqStr(),
+    conformanceScore: reqDbl(),
+    isVerified: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
